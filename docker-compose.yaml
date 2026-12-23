@@ -1,7 +1,8 @@
 services:
   db:
     image: mysql:8.4
-    restart: unless-stopped
+    restart: ${DOCKER_RESTART_POLICY}
+    container_name: mysqlsce
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQLPASSWORD}
       MYSQL_DATABASE: ${MYSQLDATABASE}
