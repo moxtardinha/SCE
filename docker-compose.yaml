@@ -1,4 +1,18 @@
 services:
+  app:
+    build: .
+    image: nodeapplicationsce
+    container_name: appsce
+    restart: ${DOCKER_RESTART_POLICY}
+    env_file: .env
+    environment:
+      MYSQLHOST: db
+      PORT: 3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: mysql:8.4
     restart: ${DOCKER_RESTART_POLICY}
@@ -11,6 +25,12 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./banco.sql:/docker-entrypoint-initdb.d/banco.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
 
 volumes:
   mysql_data:

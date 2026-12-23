@@ -8,7 +8,6 @@ const db = mysql.createPool({
     allowPublicKeyRetrieval: true,
 });
 
-// Aceita tanto o pool quanto a conexão de uma transação.
 export type DbExecutor = Pick<Pool, "execute">;
 
 export default db;
