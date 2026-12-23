@@ -10,6 +10,8 @@ import { ZodError } from "zod";
 import type { Request, Response, NextFunction } from "express";
 import authRoutes from "./routes/AuthRoutes.js";
 import employeeRoutes from "./routes/EmployeeRoutes.js";
+import productRoutes from "./routes/ProductRoutes.js";
+import stockRoutes from "./routes/StockRoutes.js";
 const app = express();
 
 app.use(morgan(env.MORGAN_STATUS || "dev"));
@@ -27,6 +29,8 @@ app.use(globalRateLimiter);
 
 app.use("/auth", authRoutes);
 app.use("/employees", employeeRoutes);
+app.use("/products", productRoutes);
+app.use("/stock", stockRoutes);
 
 app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
     if (err instanceof ZodError) {

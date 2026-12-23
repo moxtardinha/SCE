@@ -14,6 +14,9 @@ export const ProductSchema = z.object({
 
 export const ProductCreateSchema = ProductSchema.omit({ id: true, createdAt: true, updatedAt: true });
 
+// O saldo só muda por movimentação de estoque.
+export const ProductUpdateSchema = ProductCreateSchema.omit({ quantity: true });
+
 export type Product = z.infer<typeof ProductSchema>;
 
 export type ProductCreate = z.infer<typeof ProductCreateSchema>;
