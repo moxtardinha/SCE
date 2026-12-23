@@ -16,6 +16,12 @@ export const EmployeeCreateSchema = EmployeeSchema
         password: z.string().min(6, { message: "Password must be at least 6 characters long" }),
     });
 
+export const EmployeeLoginSchema = EmployeeSchema
+    .pick({ email: true })
+    .extend({
+        password: z.string().min(1, { message: "Password is required" }),
+    });
+
 export type Employee = z.infer<typeof EmployeeSchema>;
 
 export type EmployeeCreate = z.infer<typeof EmployeeCreateSchema>;
