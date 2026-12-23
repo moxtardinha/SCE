@@ -33,3 +33,13 @@ export async function LogoutController(req: Request, res: Response) {
   res.clearCookie("auth_token");
   return res.status(200).json({ message: "Logout successful" });
 }
+
+import { GetEmployeeByIdService } from "../services/EmployeeService.js";
+
+export async function MeController(req: Request, res: Response) {
+  const result = await GetEmployeeByIdService(res.locals.user.id);
+  if (!result.employee?.active) {
+    return res.status(401).json({ message: "Not Authenticated, Log-in Please!" });
+  }
+  return res.status(200).json({ message: result.message, employee: result.employee });
+}

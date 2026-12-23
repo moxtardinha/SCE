@@ -29,7 +29,7 @@ export async function GetEmployeeByIdRepository(id: number) {
     "SELECT id, name, email, role, active, created_at AS createdAt, updated_at AS updatedAt FROM employees WHERE id = ?",
     [id],
   );
-  return rows[0] as Employee[];
+  return rows[0] as Employee | undefined;
 }
 
 export async function UpdateEmployeeRepository(
