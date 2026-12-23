@@ -5,7 +5,11 @@ import cors from "cors";
 import morgan from "morgan";
 import env from "./config/env.js";
 import cookieParser from "cookie-parser";
-import { globalRateLimiter, authRateLimiter } from "./config/rateLimit.js";
+import { globalRateLimiter } from "./config/rateLimit.js";
+import { ZodError } from "zod";
+import type { Request, Response, NextFunction } from "express";
+import authRoutes from "./routes/AuthRoutes.js";
+import employeeRoutes from "./routes/EmployeeRoutes.js";
 const app = express();
 
 app.use(morgan(env.MORGAN_STATUS || "dev"));
@@ -20,6 +24,17 @@ app.use(cors({
 }));
 app.use(globalRateLimiter);
 
+
+app.use("/auth", authRoutes);
+app.use("/employees", employeeRoutes);
+
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: err.issues });
+    }
+    console.error(err);
+    return res.status(500).json({ message: "Internal server error" });
+});
 
 app.listen(env.PORT || 3000, () => {
     console.log(`Server is running on port ${env.PORT || 3000}`)

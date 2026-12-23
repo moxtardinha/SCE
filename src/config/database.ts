@@ -5,6 +5,7 @@ const db = mysql.createPool({
     user: env.MYSQLUSER || "root",
     password: env.MYSQLPASSWORD || "root",
     database: env.MYSQLDATABASE || "SCE",
+    allowPublicKeyRetrieval: true,
 });
 
 export default db;

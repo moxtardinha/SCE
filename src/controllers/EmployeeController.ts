@@ -1,20 +1,56 @@
-import { AuthByEmailService } from "../services/AuthService.js";
+import {
+  CreateEmployeeService,
+  DeleteEmployeeService,
+  GetAllEmployeesService,
+  GetEmployeeByIdService,
+  UpdateEmployeeService,
+} from "../services/EmployeeService.js";
 import type { Request, Response } from "express";
-import { EmployeeLoginSchema } from "../schemas/EmployeeSchema.js";
-import { generateToken } from "../config/jwt.js";
-import env from "../config/env.js";
-export async function AuthByEmailController(req: Request, res: Response) {
-    const { email, password } = EmployeeLoginSchema.parse(req.body);
-    const result = await AuthByEmailService(email, password);
-    if (!result.employee) {
-        return res.status(result.status).json({ message: result.message });
-    }
-    const token = await generateToken({ id: result.employee?.id, email: result.employee?.email, role: result.employee?.role }, env.JWT_SECRET!, "3h");
-    res.cookie("auth_token", token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-        maxAge: 3 * 60 * 60 * 1000,
-    })
+import {
+  EmployeeCreateSchema,
+  EmployeeSchema,
+} from "../schemas/EmployeeSchema.js";
+
+export async function CreateEmployeeController(req: Request, res: Response) {
+  const { name, email, role, active,password } = EmployeeCreateSchema.parse(req.body);
+  const Employee = {
+    name,
+    email,
+    role,
+    active,
+    password
+  };
+  const result = await CreateEmployeeService(Employee);
+  return res.status(result.status).json({ message: result.message });
+}
+
+export async function GetEmployeeByIdController(req: Request, res: Response) {
+    const id = EmployeeSchema.shape.id.parse(Number(req.params.id));
+    const result = await GetEmployeeByIdService(id);
     return res.status(result.status).json({ message: result.message, employee: result.employee });
+}
+
+export async function GetAllEmployeesController(req: Request, res: Response) {
+  const result = await GetAllEmployeesService();
+  return res.status(result.status).json({ message: result.message, employees: result.employees });
+}
+
+export async function UpdateEmployeeController(req: Request, res: Response) {
+  const id = EmployeeSchema.shape.id.parse(Number(req.params.id));
+  const { name, email, role, active, password } = EmployeeCreateSchema.parse(req.body);
+  const Employee = {
+    name,
+    email,
+    role,
+    active,
+    password
+  };
+  const result = await UpdateEmployeeService(id, Employee);
+  return res.status(result.status).json({ message: result.message });
+}
+
+export async function DeleteEmployeeController(req: Request, res: Response) {
+  const id = EmployeeSchema.shape.id.parse(Number(req.params.id));
+  const result = await DeleteEmployeeService(id);
+  return res.status(result.status).json({ message: result.message });
 }
