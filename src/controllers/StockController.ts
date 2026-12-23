@@ -10,7 +10,6 @@ import {
 } from "../schemas/StockSchema.js";
 
 export async function CreateStockMovementController(req: Request, res: Response) {
-  // O funcionário é sempre o que está logado, nunca o que vier no body.
   const movement = StockMovementCreateSchema.parse({
     ...req.body,
     employeeId: res.locals.user.id,

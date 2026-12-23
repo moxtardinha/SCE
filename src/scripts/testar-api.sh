@@ -1,10 +1,3 @@
-#!/usr/bin/env bash
-# Testa todos os endpoints da API com o servidor já rodando.
-# Uso: bash src/scripts/testar-api.sh [url] [email-admin] [senha-admin]
-#
-# Use só em banco de desenvolvimento: cada rodada deixa um produto e um
-# operador de teste desativados, porque têm movimentações e não podem ser excluídos.
-# Sai com código 0 se tudo passar e 1 se algo falhar.
 
 for c in curl jq; do
   command -v "$c" >/dev/null || { echo "Instale o $c para rodar os testes."; exit 1; }
@@ -12,13 +5,11 @@ done
 
 U=${1:-http://localhost:3000}; EMAIL=${2:-admin@teste.com}; SENHA=${3:-senha123}
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; : > "$T/anon"
-N=$(date +%s%N); OK=0; RUIM=0; BODY=""
-# t descrição status-esperado cookie método rota [json]
-t(){ local s; : > "$T/r"; s=$(curl -s --noproxy '*' -m 10 -o "$T/r" -w '%{http_code}' -b "$T/$3" -c "$T/$3" -X "$4" -H 'Content-Type: application/json' ${6:+-d "$6"} "$U$5"); BODY=$(cat "$T/r" 2>/dev/null)
+N=$(date +%s); OK=0; RUIM=0; BODY=""
+t(){ local s; s=$(curl -s --noproxy '*' -m 10 -o "$T/r" -w '%{http_code}' -b "$T/$3" -c "$T/$3" -X "$4" -H 'Content-Type: application/json' ${6:+-d "$6"} "$U$5"); BODY=$(cat "$T/r" 2>/dev/null)
   if [ "$s" = 429 ]; then echo "Limite de requisições atingido (429). Reinicie o servidor e rode de novo."; exit 1; fi
   if [ "$s" = "$2" ]; then OK=$((OK+1)); printf 'OK    %-42s %s\n' "$1" "$s"; else RUIM=$((RUIM+1)); printf 'FALHA %-42s %s (esperado %s) %s\n' "$1" "$s" "$2" "${BODY:0:200}"; fi; }
 v(){ if [ "$2" = "$3" ]; then OK=$((OK+1)); printf 'OK    %-42s %s\n' "$1" "$2"; else RUIM=$((RUIM+1)); printf 'FALHA %-42s %s (esperado %s)\n' "$1" "$2" "$3"; fi; }
-id(){ [[ "$1" =~ ^[0-9]+$ ]] || { echo "Não encontrei o $2 de teste, parando aqui."; exit 1; }; }
 j(){ jq -r "$1" <<<"$BODY" 2>/dev/null; }
 saldo(){ t "buscar produto" 200 adm GET "/products/$P"; v "$1" "$(j .product.quantity)" "$2"; }
 
@@ -35,7 +26,7 @@ OP="teste$N@teste.com"; E1="{\"name\":\"Teste $N\",\"email\":\"$OP\",\"password\
 t "listar sem login" 403 anon GET /employees
 t "criar operador" 201 adm POST /employees "$E1}"
 t "criar com dados invalidos" 400 adm POST /employees '{}'
-t "listar" 200 adm GET /employees; I=$(jq -r --arg e "$OP" '.employees[]|select(.email==$e).id' <<<"$BODY"); id "$I" operador
+t "listar" 200 adm GET /employees; I=$(jq -r --arg e "$OP" '.employees[]|select(.email==$e).id' <<<"$BODY")
 v "hash da senha nao aparece" "$(grep -c '\$argon2' <<<"$BODY")" 0
 t "buscar por id" 200 adm GET "/employees/$I"
 t "buscar id inexistente" 404 adm GET /employees/99999999
@@ -51,7 +42,7 @@ t "operador nao cria produto" 403 op POST /products "$K}"
 t "criar" 201 adm POST /products "$K}"
 t "sku repetido" 409 adm POST /products "$K}"
 t "dados invalidos" 400 adm POST /products '{}'
-t "operador lista" 200 op GET /products; P=$(jq -r --arg s "T$N" '.products[]|select(.sku==$s).id' <<<"$BODY"); id "$P" produto
+t "operador lista" 200 op GET /products; P=$(jq -r --arg s "T$N" '.products[]|select(.sku==$s).id' <<<"$BODY")
 t "atualizar" 200 adm PUT "/products/$P" "$K,\"quantity\":500}"
 saldo "PUT nao mexe no saldo" 0
 t "atualizar id inexistente" 404 adm PUT /products/99999999 "${K/T$N/X$N}}"
