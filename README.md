@@ -57,16 +57,20 @@ API REST para controle de estoque, feita com Express 5, TypeScript e MySQL 8.4. 
    npm run build
    ```
 
-5. Crie o primeiro administrador. As rotas de funcionários exigem um `ADMIN` logado, então o primeiro precisa ser criado pelo terminal. Troque o e-mail e a senha:
+5. Crie o primeiro administrador. As rotas de funcionários exigem um `ADMIN` logado, então o primeiro é criado pelo terminal:
 
    ```bash
-   node --input-type=module -e '
-   import "dotenv/config";
-   import db from "./dist/config/database.js";
-   import { CreateEmployeeService } from "./dist/services/EmployeeService.js";
-   console.log(await CreateEmployeeService({ name: "Admin", email: "admin@teste.com", password: "senha123", role: "ADMIN", active: true }));
-   await db.end();
-   '
+   npm run admin
+   ```
+
+   Se não houver nenhum `ADMIN` ativo, ele cria o `admin@teste.com` com a senha `senha123`. Se esse e-mail já existir, mas estiver desativado ou sem o cargo, ele é restaurado com essa senha. Se já houver um `ADMIN` ativo, nada muda.
+
+   Para usar outra senha, defina `ADMIN_PASSWORD`. Com `NODE_ENV=production`, ela é obrigatória.
+
+   Com a API rodando no Docker, use:
+
+   ```bash
+   npm run admin:docker
    ```
 
 6. Inicie o servidor:
@@ -84,6 +88,8 @@ A API fica em `http://localhost:3000`, ou na porta definida em `PORT`.
 | `npm run dev` | Roda direto do TypeScript e reinicia a cada alteração |
 | `npm run build` | Compila para a pasta `dist` |
 | `npm start` | Roda a versão compilada |
+| `npm run admin` | Cria ou restaura o `ADMIN`, se não houver nenhum ativo |
+| `npm run admin:docker` | O mesmo, dentro do container `appsce` |
 | `npm test` | Testa os endpoints com o servidor já rodando |
 
 > **Mudou o `banco.sql`?** O Docker só executa esse arquivo quando o volume está vazio. Para recriar o banco, use `docker compose down -v` e suba de novo. Isso **apaga todos os dados**.
@@ -586,7 +592,7 @@ erDiagram
     ├── services           Regras de negócio
     ├── repositories       Consultas SQL
     ├── schemas            Schemas do Zod e tipos
-    └── scripts            Teste dos endpoints
+    └── scripts            Criação do primeiro ADMIN e teste dos endpoints
 ```
 
 Cada requisição passa pelas camadas nesta ordem:

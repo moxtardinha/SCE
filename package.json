@@ -11,6 +11,8 @@
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts --out-dir dist --ignore-watch node_modules",
     "test": "bash src/scripts/testar-api.sh",
+    "admin": "node dist/scripts/criarAdmin.js",
+    "admin:docker": "docker exec appsce node scripts/criarAdmin.js",
     "container": "tsc --build && docker compose up --build"
   },
   "dependencies": {
